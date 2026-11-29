@@ -1088,8 +1088,11 @@ onlineDesigns = res.designs || onlineDesigns;
 const target = appState.customDesigns.find(d => d.id === designId);
 if (target && Array.isArray(target.comments)) {
 target.comments = target.comments.filter(c => c.id !== commentId);
-saveAppState(false);
 }
+if (appState.localDesignComments && Array.isArray(appState.localDesignComments[designId])) {
+appState.localDesignComments[designId] = appState.localDesignComments[designId].filter(c => c.id !== commentId);
+}
+saveAppState(false);
 }
 renderAdminCommentsList();
 if (typeof playTone === 'function') playTone(460, 0.06);

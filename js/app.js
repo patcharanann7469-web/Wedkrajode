@@ -754,27 +754,35 @@ function getAllCommunityDesigns() {
 if (typeof isServerOnline !== 'undefined' && isServerOnline && Array.isArray(onlineDesigns)) {
 return onlineDesigns;
 }
-const starterWithIds = initialShowcase.map((it, idx) => ({
-id: `showcase_${idx + 1}`,
+const localCmtMap = appState.localDesignComments || {};
+const customWithLocalCmts = (appState.customDesigns || []).map(it => ({
+...it,
+comments: [...(it.comments || []), ...(localCmtMap[it.id] || [])]
+}));
+const starterWithIds = initialShowcase.map((it, idx) => {
+const sid = `showcase_${idx + 1}`;
+return {
+id: sid,
 ...it,
 authorDisplayName: 'Krajood Studio',
 authorAvatar: '🧺',
-comments: it.comments || [],
+comments: [...(it.comments || []), ...(localCmtMap[sid] || [])],
 isStarter: true
-}));
-return [...appState.customDesigns, ...starterWithIds];
+};
+});
+return [...customWithLocalCmts, ...starterWithIds];
 }
 
 function getDesignLikesCount(item) {
 const base = Number(item.baseLikes || 0);
-if (Array.isArray(item.likedBy)) {
+if (typeof isServerOnline !== 'undefined' && isServerOnline && Array.isArray(item.likedBy)) {
 return base + item.likedBy.length;
 }
-return base;
+return base + (isDesignLikedByMe(item) ? 1 : 0);
 }
 
 function isDesignLikedByMe(item) {
-if (Array.isArray(item.likedBy) && typeof getActorId === 'function') {
+if (typeof isServerOnline !== 'undefined' && isServerOnline && Array.isArray(item.likedBy) && typeof getActorId === 'function') {
 return item.likedBy.includes(getActorId());
 }
 return appState.likedTitles.includes(item.id || item.title);
@@ -835,6 +843,9 @@ awardXp(2);
 playTone(720, 0.07);
 }
 renderCommunityShowcase();
+if (currentOpenDesignId === designId && document.getElementById('designModal')?.classList.contains('show')) {
+renderDesignModalContent(designId);
+}
 }
 
 function renderCommunityShowcase() {

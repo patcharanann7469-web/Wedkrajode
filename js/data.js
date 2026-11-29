@@ -225,6 +225,7 @@ completedLessons: [],
 bestScores: {},
 wonGames: [],
 customDesigns: [],
+localDesignComments: {},
 likedTitles: [],
 feedbacks: [
 { rating: 5, text: 'เกมสานลาย 5x5 กับสตูดิโอออกแบบกระเป๋าสนุกมาก!', time: 'รีวิวยอดนิยม' },
@@ -552,9 +553,6 @@ return res;
 async function postOnlineDesignComment(designId, text) {
 const activeUser = getCurrentUserObject();
 if (!isServerOnline) {
-const all = [...appState.customDesigns, ...initialShowcase];
-const localTarget = appState.customDesigns.find(d => d.id === designId);
-if (!localTarget) return null;
 const cmt = {
 id: 'cmt_' + Date.now(),
 authorName: activeUser ? activeUser.displayName : 'ผู้เยี่ยมชม',
@@ -563,10 +561,14 @@ authorAvatar: activeUser ? activeUser.avatar : '💬',
 text,
 createdAt: 'เมื่อสักครู่'
 };
-localTarget.comments = localTarget.comments || [];
-localTarget.comments.push(cmt);
+appState.localDesignComments = appState.localDesignComments || {};
+appState.localDesignComments[designId] = appState.localDesignComments[designId] || [];
+appState.localDesignComments[designId].push(cmt);
+if (appState.currentUser) {
+appState.xp = Math.max(0, (appState.xp || 0) + 3);
+}
 saveAppState();
-return { ok: true, design: localTarget, comment: cmt };
+return { ok: true, comment: cmt };
 }
 const res = await apiRequest(`/api/designs/${encodeURIComponent(designId)}/comments`, 'POST', {
 authorUsername: appState.currentUser || '',
