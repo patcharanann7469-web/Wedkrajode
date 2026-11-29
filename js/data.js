@@ -129,6 +129,49 @@ function structuredCloneSafe(obj) {
 return JSON.parse(JSON.stringify(obj));
 }
 
+function normalizeLessonStep(step) {
+if (step && typeof step === 'object') {
+return {
+text: String(step.text || '').trim(),
+tip: String(step.tip || '').trim(),
+imageUrl: String(step.imageUrl || '').trim()
+};
+}
+return {
+text: String(step || '').trim(),
+tip: '',
+imageUrl: ''
+};
+}
+
+function compressImageFileToDataUrl(file, maxWidth = 720, quality = 0.82) {
+return new Promise((resolve, reject) => {
+if (!file) {
+reject(new Error('No file'));
+return;
+}
+const reader = new FileReader();
+reader.onload = () => {
+const img = new Image();
+img.onload = () => {
+const scale = Math.min(1, maxWidth / Math.max(1, img.width));
+const w = Math.max(1, Math.round(img.width * scale));
+const h = Math.max(1, Math.round(img.height * scale));
+const canvas = document.createElement('canvas');
+canvas.width = w;
+canvas.height = h;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, w, h);
+resolve(canvas.toDataURL('image/jpeg', quality));
+};
+img.onerror = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+img.src = reader.result;
+};
+reader.onerror = () => reject(reader.error || new Error('Read error'));
+reader.readAsDataURL(file);
+});
+}
+
 /* LEVEL SYSTEM HELPERS */
 const LEVEL_THRESHOLDS = [0, 50, 120, 220, 350, 500];
 

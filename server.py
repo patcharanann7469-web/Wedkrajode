@@ -351,7 +351,7 @@ class KrajoodRequestHandler(SimpleHTTPRequestHandler):
         length = int(self.headers.get('Content-Length', 0) or 0)
         if length <= 0:
             return {}
-        raw = self.rfile.read(min(length, 2 * 1024 * 1024))
+        raw = self.rfile.read(min(length, 8 * 1024 * 1024))
         try:
             return json.loads(raw.decode('utf-8'))
         except Exception:

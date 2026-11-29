@@ -22,7 +22,11 @@ else sessionStorage.removeItem(ADMIN_PIN_SESSION_KEY);
 
 let editingLessonId = '';
 let selectedIcon = '🧵';
-let formSteps = ['เตรียมเส้นกระจูดและอุปกรณ์', 'เริ่มสานขึ้นรูปตามแบบ', 'เก็บขอบให้เรียบร้อย'];
+let formSteps = [
+{ text: 'เตรียมเส้นกระจูดและอุปกรณ์', tip: '', imageUrl: '' },
+{ text: 'เริ่มสานขึ้นรูปตามแบบ', tip: '', imageUrl: '' },
+{ text: 'เก็บขอบให้เรียบร้อย', tip: '', imageUrl: '' }
+];
 
 let pendingVideoFile = null;
 let existingVideoFileId = '';
@@ -182,24 +186,36 @@ document.querySelectorAll('#adminEmojiPicker .emoji-btn').forEach(b => b.classLi
 if (btnEl) btnEl.classList.add('active');
 }
 
+function toStepObj(s) {
+return typeof normalizeLessonStep === 'function'
+? normalizeLessonStep(s)
+: (s && typeof s === 'object' ? { text: s.text || '', tip: s.tip || '', imageUrl: s.imageUrl || '' } : { text: String(s || ''), tip: '', imageUrl: '' });
+}
+
 function renderStepBuilder() {
 const list = document.getElementById('stepBuilderList');
 if (!list) return;
 list.replaceChildren();
 
-formSteps.forEach((stepText, idx) => {
-const row = document.createElement('div');
-row.className = 'step-builder-row';
+formSteps.forEach((rawStep, idx) => {
+const stepObj = toStepObj(rawStep);
+formSteps[idx] = stepObj;
+
+const card = document.createElement('div');
+card.className = 'step-builder-card';
+
+const topRow = document.createElement('div');
+topRow.className = 'step-builder-row';
 
 const num = document.createElement('span');
 num.textContent = `#${idx + 1}`;
 
 const input = document.createElement('input');
 input.type = 'text';
-input.value = stepText;
-input.placeholder = `ระบุขั้นตอนที่ ${idx + 1}...`;
+input.value = stepObj.text;
+input.placeholder = `ระบุวิธีทำขั้นตอนที่ ${idx + 1}...`;
 input.oninput = () => {
-formSteps[idx] = input.value;
+formSteps[idx].text = input.value;
 };
 
 const upBtn = document.createElement('button');
@@ -232,20 +248,114 @@ formSteps.splice(idx, 1);
 renderStepBuilder();
 };
 
-row.append(num, input, upBtn, downBtn, delBtn);
-list.appendChild(row);
+topRow.append(num, input, upBtn, downBtn, delBtn);
+
+const tipInput = document.createElement('input');
+tipInput.type = 'text';
+tipInput.className = 'step-sub-input';
+tipInput.value = stepObj.tip || '';
+tipInput.placeholder = `💡 เคล็ดลับสำหรับขั้นตอนที่ ${idx + 1} (ไม่บังคับ)`;
+tipInput.oninput = () => {
+formSteps[idx].tip = tipInput.value;
+};
+
+const imgRow = document.createElement('div');
+imgRow.className = 'step-img-row';
+
+const imgUrlInput = document.createElement('input');
+imgUrlInput.type = 'url';
+imgUrlInput.className = 'step-sub-input';
+imgUrlInput.value = stepObj.imageUrl && !stepObj.imageUrl.startsWith('data:') ? stepObj.imageUrl : '';
+imgUrlInput.placeholder = '🖼️ ลิงก์รูปประกอบขั้นตอนนี้ (ถ้ามี)';
+imgUrlInput.oninput = () => {
+formSteps[idx].imageUrl = imgUrlInput.value.trim();
+renderStepImgPreview();
+};
+
+const imgFileBtn = document.createElement('label');
+imgFileBtn.className = 'step-mini-btn step-upload-label';
+imgFileBtn.textContent = '📷 อัปโหลดรูปขั้นนี้';
+
+const imgFileInput = document.createElement('input');
+imgFileInput.type = 'file';
+imgFileInput.accept = 'image/*';
+imgFileInput.style.display = 'none';
+imgFileInput.onchange = async e => {
+const file = e.target.files && e.target.files[0];
+if (!file) return;
+try {
+const dataUrl = typeof compressImageFileToDataUrl === 'function'
+? await compressImageFileToDataUrl(file, 720, 0.82)
+: '';
+if (dataUrl) {
+formSteps[idx].imageUrl = dataUrl;
+imgUrlInput.value = '';
+renderStepImgPreview();
+}
+} catch (err) {
+/* Ignore */
+}
+};
+imgFileBtn.appendChild(imgFileInput);
+
+const clearStepImgBtn = document.createElement('button');
+clearStepImgBtn.type = 'button';
+clearStepImgBtn.className = 'step-mini-btn danger';
+clearStepImgBtn.textContent = 'ลบรูป';
+clearStepImgBtn.style.display = stepObj.imageUrl ? 'inline-block' : 'none';
+clearStepImgBtn.onclick = () => {
+formSteps[idx].imageUrl = '';
+imgUrlInput.value = '';
+renderStepImgPreview();
+};
+
+imgRow.append(imgUrlInput, imgFileBtn, clearStepImgBtn);
+
+const previewWrap = document.createElement('div');
+previewWrap.className = 'step-img-preview';
+
+function renderStepImgPreview() {
+previewWrap.replaceChildren();
+const src = formSteps[idx].imageUrl;
+clearStepImgBtn.style.display = src ? 'inline-block' : 'none';
+if (src) {
+const im = document.createElement('img');
+im.src = src;
+im.alt = `พรีวิวรูปขั้นตอนที่ ${idx + 1}`;
+previewWrap.appendChild(im);
+}
+}
+renderStepImgPreview();
+
+card.append(topRow, tipInput, imgRow, previewWrap);
+list.appendChild(card);
 });
 }
 
 function addAdminStep() {
-formSteps.push('');
+formSteps.push({ text: '', tip: '', imageUrl: '' });
 renderStepBuilder();
 }
 
-/* COVER IMAGE HANDLERS */
-function handleAdminImageFileChange(event) {
+/* COVER IMAGE HANDLERS (REAL TEACHING PROFILE PHOTO) */
+async function handleAdminImageFileChange(event) {
 const file = event.target.files && event.target.files[0];
 if (!file) return;
+try {
+if (typeof compressImageFileToDataUrl === 'function') {
+const dataUrl = await compressImageFileToDataUrl(file, 720, 0.84);
+if (dataUrl) {
+pendingImageFile = null;
+existingImageFileId = '';
+const urlInput = document.getElementById('lessonImageUrlInput');
+if (urlInput) urlInput.value = dataUrl;
+updateImagePreviewBox(file.name);
+return;
+}
+}
+} catch (err) {
+/* Fallback to file object */
+}
 pendingImageFile = file;
 updateImagePreviewBox();
 }
@@ -331,15 +441,26 @@ input.value = '';
 renderAdminGallery();
 }
 
-function handleGalleryFilesChange(event) {
+async function handleGalleryFilesChange(event) {
 const files = Array.from(event.target.files || []);
-files.forEach(file => {
+for (const file of files) {
+try {
+if (typeof compressImageFileToDataUrl === 'function') {
+const dataUrl = await compressImageFileToDataUrl(file, 720, 0.82);
+if (dataUrl) {
+galleryDraft.push({ type: 'url', url: dataUrl });
+continue;
+}
+}
+} catch (err) {
+/* Fallback */
+}
 galleryDraft.push({
 type: 'file',
 file,
 tempUrl: URL.createObjectURL(file)
 });
-});
+}
 event.target.value = '';
 renderAdminGallery();
 }
@@ -505,7 +626,9 @@ const desc = descEl.value.trim();
 const tip = tipEl.value.trim() || 'เคล็ดลับ: ค่อยๆ จัดแนวเส้นให้ชิดและสม่ำเสมอจะได้ชิ้นงานที่สวยงาม';
 const imageUrl = imageUrlEl ? imageUrlEl.value.trim() : '';
 const videoUrl = videoUrlEl ? videoUrlEl.value.trim() : '';
-const cleanSteps = formSteps.map(s => s.trim()).filter(Boolean);
+const cleanSteps = formSteps
+.map(toStepObj)
+.filter(s => s.text.length > 0);
 
 if (!title || !desc || cleanSteps.length === 0) {
 msgEl.style.color = '#d45b70';
@@ -634,7 +757,7 @@ if (g.tempUrl) URL.revokeObjectURL(g.tempUrl);
 });
 galleryDraft = (lesson.galleryImages || []).map(g => ({ ...g }));
 
-formSteps = [...(lesson.steps || ['เตรียมอุปกรณ์'])];
+formSteps = (lesson.steps && lesson.steps.length ? lesson.steps : ['เตรียมอุปกรณ์']).map(toStepObj);
 
 document.getElementById('adminFormTitle').textContent = `✏️ แก้ไขบทเรียน: ${lesson.title}`;
 document.getElementById('lessonTitleInput').value = lesson.title;
@@ -672,7 +795,11 @@ if (g.tempUrl) URL.revokeObjectURL(g.tempUrl);
 });
 galleryDraft = [];
 
-formSteps = ['เตรียมเส้นกระจูดและอุปกรณ์', 'เริ่มสานขึ้นรูปตามแบบ', 'เก็บขอบให้เรียบร้อย'];
+formSteps = [
+{ text: 'เตรียมเส้นกระจูดและอุปกรณ์', tip: '', imageUrl: '' },
+{ text: 'เริ่มสานขึ้นรูปตามแบบ', tip: '', imageUrl: '' },
+{ text: 'เก็บขอบให้เรียบร้อย', tip: '', imageUrl: '' }
+];
 
 document.getElementById('adminFormTitle').textContent = '➕ เพิ่มบทเรียน คลิป & รูปภาพใหม่';
 document.getElementById('lessonTitleInput').value = '';
@@ -1191,8 +1318,33 @@ actions.className = 'admin-lesson-actions';
 const editBtn = document.createElement('button');
 editBtn.type = 'button';
 editBtn.className = 'step-mini-btn';
-editBtn.textContent = '✏️ แก้ไข / ใส่คลิป-รูป';
+editBtn.textContent = '✏️ แก้ไข / เพิ่มขั้นตอน';
 editBtn.onclick = () => editAdminLesson(lesson.id);
+
+const quickAddStepBtn = document.createElement('button');
+quickAddStepBtn.type = 'button';
+quickAddStepBtn.className = 'step-mini-btn';
+quickAddStepBtn.textContent = '➕ เพิ่มขั้น';
+quickAddStepBtn.onclick = () => {
+editAdminLesson(lesson.id);
+addAdminStep();
+const listEl = document.getElementById('stepBuilderList');
+if (listEl) listEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+const quickPhotoLabel = document.createElement('label');
+quickPhotoLabel.className = 'step-mini-btn step-upload-label';
+quickPhotoLabel.textContent = '🖼️ เปลี่ยนรูปโปรไฟล์';
+const quickPhotoInput = document.createElement('input');
+quickPhotoInput.type = 'file';
+quickPhotoInput.accept = 'image/*';
+quickPhotoInput.style.display = 'none';
+quickPhotoInput.onchange = async e => {
+const file = e.target.files && e.target.files[0];
+if (!file) return;
+await quickUpdateLessonProfilePhoto(lesson.id, file);
+};
+quickPhotoLabel.appendChild(quickPhotoInput);
 
 const delBtn = document.createElement('button');
 delBtn.type = 'button';
@@ -1200,9 +1352,49 @@ delBtn.className = 'step-mini-btn danger';
 delBtn.textContent = '🗑️ ลบ';
 delBtn.onclick = () => deleteAdminLesson(lesson.id);
 
-actions.append(editBtn, delBtn);
+actions.append(editBtn, quickAddStepBtn, quickPhotoLabel, delBtn);
 row.append(top, actions);
 list.appendChild(row);
+}
+}
+
+async function quickUpdateLessonProfilePhoto(lessonId, file) {
+const idx = appState.lessons.findIndex(l => l.id === lessonId);
+if (idx < 0 || !file) return;
+try {
+let finalUrl = '';
+if (typeof compressImageFileToDataUrl === 'function') {
+finalUrl = await compressImageFileToDataUrl(file, 720, 0.84);
+}
+if (!finalUrl) return;
+const updated = {
+...appState.lessons[idx],
+imageUrl: finalUrl,
+imageFileId: ''
+};
+appState.lessons[idx] = updated;
+if (typeof isServerOnline !== 'undefined' && isServerOnline && typeof apiRequest === 'function') {
+const res = await apiRequest('/api/lessons', 'POST', { lesson: updated }, { 'X-Admin-Pin': getAdminPinHeader() });
+if (res && res.ok && Array.isArray(res.lessons)) {
+appState.lessons = res.lessons;
+}
+}
+saveAppState();
+if (editingLessonId === lessonId) {
+const urlInput = document.getElementById('lessonImageUrlInput');
+if (urlInput) urlInput.value = finalUrl;
+updateImagePreviewBox();
+}
+renderAdminStats();
+renderAdminLessonList();
+const msgEl = document.getElementById('adminSaveMsg');
+if (msgEl) {
+msgEl.style.color = '#3b8b42';
+msgEl.textContent = `✓ เปลี่ยนรูปโปรไฟล์จริงของ "${updated.title}" เรียบร้อยแล้ว!`;
+}
+if (typeof playTone === 'function') playTone(700, 0.08);
+} catch (err) {
+/* Ignore */
 }
 }
 

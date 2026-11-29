@@ -1,6 +1,10 @@
 /* KRAJOOD CRAFT — Multi-Page Application Logic */
 
 let currentOpenLesson = '';
+let currentOpenLessonObj = null;
+let lessonViewMode = 'step';
+let currentLessonStepIndex = 0;
+let lessonStepCompletedFlags = [];
 let selectedRating = 0;
 let currentFactIndex = 0;
 let currentShowcaseFilter = 'all';
@@ -558,6 +562,13 @@ const data = lessons.find(l => l.id === idOrTitle || l.title === idOrTitle);
 if (!data) return;
 
 currentOpenLesson = data.title;
+currentOpenLessonObj = data;
+lessonViewMode = 'step';
+currentLessonStepIndex = 0;
+const normalizedSteps = (data.steps || []).map(s => (typeof normalizeLessonStep === 'function' ? normalizeLessonStep(s) : { text: String(s || ''), tip: '', imageUrl: '' })).filter(s => s.text);
+const alreadyCompleted = appState.completedLessons.includes(data.title);
+lessonStepCompletedFlags = normalizedSteps.map(() => alreadyCompleted);
+
 document.getElementById('lessonTitle').textContent = data.title;
 document.getElementById('lessonTip').textContent = data.tip || '';
 
@@ -678,23 +689,7 @@ galleryBox.appendChild(item);
 }
 }
 
-const container = document.getElementById('lessonSteps');
-container.replaceChildren();
-
-(data.steps || []).forEach((step, index) => {
-const label = document.createElement('label');
-label.className = 'lesson-step';
-
-const cb = document.createElement('input');
-cb.type = 'checkbox';
-if (appState.completedLessons.includes(data.title)) cb.checked = true;
-
-const span = document.createElement('span');
-span.textContent = `STEP ${index + 1} : ${step}`;
-
-label.append(cb, span);
-container.appendChild(label);
-});
+renderLessonStepsArea();
 
 const completeBtn = document.getElementById('completeLessonBtn');
 if (completeBtn) {
@@ -706,6 +701,195 @@ completeBtn.disabled = alreadyDone;
 document.getElementById('lessonModal').classList.add('show');
 document.body.style.overflow = 'hidden';
 playTone(500, 0.06);
+}
+
+function setLessonViewMode(mode) {
+lessonViewMode = mode === 'all' ? 'all' : 'step';
+renderLessonStepsArea();
+if (typeof playTone === 'function') playTone(560, 0.05);
+}
+
+function goToLessonStep(idx) {
+if (!currentOpenLessonObj) return;
+const steps = (currentOpenLessonObj.steps || []).map(s => (typeof normalizeLessonStep === 'function' ? normalizeLessonStep(s) : { text: String(s || ''), tip: '', imageUrl: '' })).filter(s => s.text);
+if (!steps.length) return;
+currentLessonStepIndex = Math.max(0, Math.min(steps.length - 1, idx));
+renderLessonStepsArea();
+if (typeof playTone === 'function') playTone(520, 0.05);
+}
+
+function completeCurrentLessonStep() {
+if (!currentOpenLessonObj) return;
+const steps = (currentOpenLessonObj.steps || []).map(s => (typeof normalizeLessonStep === 'function' ? normalizeLessonStep(s) : { text: String(s || ''), tip: '', imageUrl: '' })).filter(s => s.text);
+if (!steps.length) return;
+lessonStepCompletedFlags[currentLessonStepIndex] = true;
+if (currentLessonStepIndex < steps.length - 1) {
+currentLessonStepIndex++;
+if (typeof playTone === 'function') playTone(660, 0.07);
+} else {
+if (typeof playTone === 'function') playTone(780, 0.1);
+}
+renderLessonStepsArea();
+}
+
+function renderLessonStepsArea() {
+const container = document.getElementById('lessonSteps');
+const stepBtn = document.getElementById('lessonModeStepBtn');
+const allBtn = document.getElementById('lessonModeAllBtn');
+if (!container || !currentOpenLessonObj) return;
+
+if (stepBtn) stepBtn.classList.toggle('active', lessonViewMode === 'step');
+if (allBtn) allBtn.classList.toggle('active', lessonViewMode === 'all');
+
+const steps = (currentOpenLessonObj.steps || [])
+.map(s => (typeof normalizeLessonStep === 'function' ? normalizeLessonStep(s) : { text: String(s || ''), tip: '', imageUrl: '' }))
+.filter(s => s.text);
+
+container.replaceChildren();
+if (!steps.length) {
+const p = document.createElement('p');
+p.style.color = 'var(--muted)';
+p.textContent = 'ยังไม่มีขั้นตอนในบทเรียนนี้';
+container.appendChild(p);
+return;
+}
+
+if (lessonViewMode === 'step') {
+const idx = Math.max(0, Math.min(steps.length - 1, currentLessonStepIndex));
+const step = steps[idx];
+const doneCount = lessonStepCompletedFlags.filter(Boolean).length;
+const pct = Math.round(((idx + 1) / steps.length) * 100);
+
+const wrap = document.createElement('div');
+wrap.className = 'step-wizard-box';
+
+const progHeader = document.createElement('div');
+progHeader.className = 'step-wizard-header';
+progHeader.innerHTML = `<span>ขั้นตอนที่ <strong>${idx + 1} / ${steps.length}</strong></span><span>ทำแล้ว ${doneCount}/${steps.length} ขั้น</span>`;
+
+const progTrack = document.createElement('div');
+progTrack.className = 'step-wizard-track';
+const progFill = document.createElement('div');
+progFill.className = 'step-wizard-fill';
+progFill.style.width = `${pct}%`;
+progTrack.appendChild(progFill);
+
+const dotsRow = document.createElement('div');
+dotsRow.className = 'step-wizard-dots';
+steps.forEach((_, i) => {
+const dot = document.createElement('button');
+dot.type = 'button';
+dot.className = `step-dot-btn${i === idx ? ' active' : ''}${lessonStepCompletedFlags[i] ? ' done' : ''}`;
+dot.textContent = lessonStepCompletedFlags[i] ? `✓ ${i + 1}` : String(i + 1);
+dot.onclick = () => goToLessonStep(i);
+dotsRow.appendChild(dot);
+});
+
+const card = document.createElement('div');
+card.className = 'step-wizard-card';
+
+const badge = document.createElement('div');
+badge.className = 'step-wizard-badge';
+badge.textContent = `STEP ${idx + 1}${lessonStepCompletedFlags[idx] ? ' • เสร็จแล้ว ✓' : ''}`;
+card.appendChild(badge);
+
+if (step.imageUrl) {
+const img = document.createElement('img');
+img.className = 'lesson-step-img';
+img.src = step.imageUrl;
+img.alt = `ภาพประกอบขั้นตอนที่ ${idx + 1}`;
+card.appendChild(img);
+}
+
+const bodyTxt = document.createElement('p');
+bodyTxt.className = 'step-wizard-text';
+bodyTxt.textContent = step.text;
+card.appendChild(bodyTxt);
+
+if (step.tip) {
+const tipEl = document.createElement('div');
+tipEl.className = 'step-wizard-tip';
+tipEl.textContent = `💡 ${step.tip}`;
+card.appendChild(tipEl);
+}
+
+const navRow = document.createElement('div');
+navRow.className = 'step-wizard-nav';
+
+const prevBtn = document.createElement('button');
+prevBtn.type = 'button';
+prevBtn.className = 'secondary-action-btn';
+prevBtn.style.marginTop = '0';
+prevBtn.textContent = '← ก่อนหน้า';
+prevBtn.disabled = idx === 0;
+prevBtn.onclick = () => goToLessonStep(idx - 1);
+
+const nextStepBtn = document.createElement('button');
+nextStepBtn.type = 'button';
+nextStepBtn.className = 'card-btn';
+nextStepBtn.style.marginTop = '0';
+nextStepBtn.textContent = idx < steps.length - 1 ? '✓ ทำขั้นนี้เสร็จ → ถัดไป' : (lessonStepCompletedFlags[idx] ? '✓ ทำครบทุกขั้นตอนแล้ว' : '✓ เสร็จสิ้นขั้นตอนสุดท้าย');
+nextStepBtn.onclick = () => completeCurrentLessonStep();
+
+navRow.append(prevBtn, nextStepBtn);
+wrap.append(progHeader, progTrack, dotsRow, card, navRow);
+container.appendChild(wrap);
+return;
+}
+
+steps.forEach((step, index) => {
+const label = document.createElement('label');
+label.className = 'lesson-step';
+label.style.flexDirection = 'column';
+
+const topLine = document.createElement('div');
+topLine.style.display = 'flex';
+topLine.style.alignItems = 'flex-start';
+topLine.style.gap = '10px';
+topLine.style.width = '100%';
+
+const cb = document.createElement('input');
+cb.type = 'checkbox';
+cb.checked = Boolean(lessonStepCompletedFlags[index]);
+cb.onchange = () => {
+lessonStepCompletedFlags[index] = cb.checked;
+};
+
+const span = document.createElement('span');
+span.style.flex = '1';
+span.textContent = `STEP ${index + 1} : ${step.text}`;
+
+const focusStepBtn = document.createElement('button');
+focusStepBtn.type = 'button';
+focusStepBtn.className = 'step-mini-btn';
+focusStepBtn.textContent = 'ดูขั้นนี้';
+focusStepBtn.onclick = e => {
+e.preventDefault();
+lessonViewMode = 'step';
+currentLessonStepIndex = index;
+renderLessonStepsArea();
+};
+
+topLine.append(cb, span, focusStepBtn);
+label.appendChild(topLine);
+
+if (step.imageUrl) {
+const img = document.createElement('img');
+img.className = 'lesson-step-img';
+img.src = step.imageUrl;
+img.alt = `ภาพขั้นตอนที่ ${index + 1}`;
+label.appendChild(img);
+}
+if (step.tip) {
+const tipEl = document.createElement('div');
+tipEl.className = 'step-wizard-tip';
+tipEl.style.width = '100%';
+tipEl.textContent = `💡 ${step.tip}`;
+label.appendChild(tipEl);
+}
+
+container.appendChild(label);
+});
 }
 
 function markLessonCompleted() {

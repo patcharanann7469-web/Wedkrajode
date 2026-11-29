@@ -175,10 +175,10 @@
 
 <!-- COVER IMAGE -->
 <div class="admin-field">
-<label>🖼️ รูปปกบทเรียน / ภาพตัวอย่างผลงาน</label>
+<label>🖼️ รูปโปรไฟล์บทเรียน / รูปจริง (แสดงบนการ์ดสอนหน้า LEARN)</label>
 <div class="video-upload-box">
-<input type="url" id="lessonImageUrlInput" placeholder="วางลิงก์รูปภาพ (https://...) หรืออัปโหลดรูปด้านล่าง" oninput="updateImagePreviewBox()">
-<div style="font-size:12px;color:var(--muted);">หรือเลือกรูปภาพจากเครื่อง (.jpg / .png / .webp):</div>
+<input type="url" id="lessonImageUrlInput" placeholder="วางลิงก์รูปจริง (https://...) หรืออัปโหลดรูปด้านล่าง" oninput="updateImagePreviewBox()">
+<div style="font-size:12px;color:var(--muted);">หรือเลือกรูปถ่าย/รูปจริงจากเครื่อง (.jpg / .png / .webp):</div>
 <input type="file" id="lessonImageFileInput" accept="image/*" onchange="handleAdminImageFileChange(event)">
 
 <div id="adminImageFileBadge" class="video-file-info" style="display:none;">
@@ -223,9 +223,9 @@
 
 <!-- STEPS -->
 <div class="admin-field">
-<label>📝 ขั้นตอนวิธีการทำ (Steps)</label>
+<label>📝 ขั้นตอนวิธีการทำทีละขั้น (เพิ่มขั้นตอน + เคล็ดลับ + รูปประกอบแต่ละขั้นได้)</label>
 <div class="step-builder-list" id="stepBuilderList"></div>
-<button type="button" class="secondary-action-btn" style="margin-top:10px;" onclick="addAdminStep()">+ เพิ่มขั้นตอน</button>
+<button type="button" class="secondary-action-btn" style="margin-top:10px;" onclick="addAdminStep()">+ เพิ่มขั้นตอนใหม่</button>
 </div>
 
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">

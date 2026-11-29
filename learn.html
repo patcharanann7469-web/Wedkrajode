@@ -77,6 +77,10 @@
 <div class="lesson-video" id="lessonVideo"></div>
 <div id="lessonGallery" class="lesson-gallery-grid" style="display:none;"></div>
 <p class="lesson-tip" id="lessonTip"></p>
+<div class="lesson-mode-bar" id="lessonModeBar">
+<button type="button" class="chip active" id="lessonModeStepBtn" onclick="setLessonViewMode('step')">🪜 เรียนทีละขั้นตอน</button>
+<button type="button" class="chip" id="lessonModeAllBtn" onclick="setLessonViewMode('all')">📋 ดูทั้งหมด</button>
+</div>
 <div id="lessonSteps"></div>
 <div class="modal-footer-actions">
 <button type="button" class="card-btn" id="completeLessonBtn" onclick="markLessonCompleted()">✓ เรียนจบบทนี้ (+20 XP)</button>
