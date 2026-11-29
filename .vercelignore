@@ -1,0 +1,6 @@
+db.json
+db.json.tmp
+server.py
+render.yaml
+__pycache__
+*.pyc
