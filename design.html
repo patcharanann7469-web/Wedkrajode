@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#231b15">
+<title>KRAJOOD CRAFT | Design Studio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<script defer src="js/data.js"></script>
+<script defer src="js/studio.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<nav>
+<div class="container nav-inner">
+<a class="logo" href="index.html">KRAJOOD<span>.</span></a>
+
+<div class="menu" id="menu">
+<a href="index.html">HOME</a>
+<a href="learn.html">LEARN</a>
+<a href="play.html">PLAY</a>
+<a href="design.html" class="active">DESIGN</a>
+<a href="community.html">COMMUNITY</a>
+<a href="feedback.html">FEEDBACK</a>
+<a href="shop.html">DIY KIT</a>
+</div>
+
+<div class="nav-tools">
+<span class="nav-xp-pill" id="navXpPill">Lv.1 • ⚡ 0 XP</span>
+<button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">👤 เข้าสู่ระบบ</button>
+<a href="admin.html" class="nav-admin-link">⚙️ ADMIN</a>
+<button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" aria-label="ปิดเสียงเอฟเฟกต์">🔊</button>
+<button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+</div>
+</div>
+</nav>
+
+<main>
+<header class="page-banner">
+<div class="container">
+<span class="tag">03 / INTERACTIVE DESIGN STUDIO</span>
+<h1>Design Your Own Craft.</h1>
+<p>ปรับแต่งรูปทรง ลวดลาย โทนสี ติดชาร์มน่ารัก และบันทึกผลงานขึ้นแกลเลอรีหรือดาวน์โหลดเป็นภาพ PNG</p>
+</div>
+</header>
+
+<section class="section">
+<div class="container">
+
+<div class="studio-layout">
+<div class="studio-preview-card">
+<div class="studio-stage" id="studioSvgStage" aria-live="polite"></div>
+<div class="studio-meta-grid">
+<div class="studio-metric">
+<span>🧺 รูปทรงที่เลือก</span>
+<strong id="studioShapeLabel">กระเป๋า Tote</strong>
+</div>
+<div class="studio-metric">
+<span>✨ โบนัสเมื่อบันทึก</span>
+<strong>+15 XP</strong>
+</div>
+</div>
+</div>
+
+<div class="studio-controls-card">
+<div class="control-group">
+<label>1. เลือกรูปทรงผลิตภัณฑ์</label>
+<div class="chip-group" id="studioShapeGroup">
+<button type="button" class="chip active" data-shape="tote" onclick="setStudioOption('shape','tote',this)">👜 กระเป๋า Tote</button>
+<button type="button" class="chip" data-shape="mini" onclick="setStudioOption('shape','mini',this)">🎀 กระเป๋าจิ๋ว</button>
+<button type="button" class="chip" data-shape="coaster" onclick="setStudioOption('shape','coaster',this)">☕ ที่รองแก้ว</button>
+<button type="button" class="chip" data-shape="basket" onclick="setStudioOption('shape','basket',this)">🧺 ตะกร้าสาน</button>
+</div>
+</div>
+
+<div class="control-group">
+<label>2. เลือกลวดลายการสาน</label>
+<div class="chip-group" id="studioPatternGroup">
+<button type="button" class="chip active" data-pattern="checker" onclick="setStudioOption('pattern','checker',this)">ลายขัด</button>
+<button type="button" class="chip" data-pattern="diagonal" onclick="setStudioOption('pattern','diagonal',this)">ลายทแยง</button>
+<button type="button" class="chip" data-pattern="diamond" onclick="setStudioOption('pattern','diamond',this)">ลายลูกแก้ว</button>
+<button type="button" class="chip" data-pattern="stripes" onclick="setStudioOption('pattern','stripes',this)">ลายโมเดิร์น</button>
+</div>
+</div>
+
+<div class="control-group">
+<label>3. เลือกโทนสีเส้นกระจูด หรือกำหนดสีเอง</label>
+<div class="chip-group" id="studioPaletteGroup">
+<button type="button" class="chip active" data-palette="natural" onclick="setStudioOption('palette','natural',this)">🌾 ธรรมชาติ</button>
+<button type="button" class="chip" data-palette="genz" onclick="setStudioOption('palette','genz',this)">🌿 มรกต-ทอง</button>
+<button type="button" class="chip" data-palette="pastel" onclick="setStudioOption('palette','pastel',this)">🌸 พาสเทล</button>
+<button type="button" class="chip" data-palette="earth" onclick="setStudioOption('palette','earth',this)">🪵 เอิร์ธโทน</button>
+<button type="button" class="chip" data-palette="sunset" onclick="setStudioOption('palette','sunset',this)">🌅 ซันเซ็ตทะเลใต้</button>
+<button type="button" class="chip" data-palette="ocean" onclick="setStudioOption('palette','ocean',this)">🌊 อันดามัน</button>
+<button type="button" class="chip" data-palette="berry" onclick="setStudioOption('palette','berry',this)">🫐 เบอร์รี่ป๊อป</button>
+<button type="button" class="chip" data-palette="midnight" onclick="setStudioOption('palette','midnight',this)">🖤 มิดไนท์โกลด์</button>
+</div>
+
+<div class="custom-color-panel">
+<div class="custom-color-header">
+<span>🎨 ผสมสีเองแบบอิสระ</span>
+<button type="button" class="step-mini-btn" onclick="randomizeStudioColors()">🎲 สุ่มคู่สี</button>
+</div>
+<div class="color-picker-grid">
+<label class="color-swatch-field"><span>สีพื้น</span><input type="color" id="colorBaseInput" value="#e5cb9a" oninput="setStudioCustomColor('base',this.value)"></label>
+<label class="color-swatch-field"><span>สีลายสาน</span><input type="color" id="colorAccentInput" value="#c9a66b" oninput="setStudioCustomColor('accent',this.value)"></label>
+<label class="color-swatch-field"><span>สีขอบ/สาย</span><input type="color" id="colorTrimInput" value="#704b24" oninput="setStudioCustomColor('trim',this.value)"></label>
+<label class="color-swatch-field"><span>พื้นป้ายแท็ก</span><input type="color" id="colorTagBgInput" value="#231b15" oninput="setStudioCustomColor('tagBg',this.value)"></label>
+<label class="color-swatch-field"><span>ตัวอักษรแท็ก</span><input type="color" id="colorTagTextInput" value="#e8be62" oninput="setStudioCustomColor('tagText',this.value)"></label>
+</div>
+</div>
+</div>
+
+<div class="control-group">
+<label>4. ติดชาร์ม / สติกเกอร์ตกแต่ง</label>
+<div class="chip-group" id="studioCharmGroup">
+<button type="button" class="chip active" data-charm="🌸" onclick="setStudioOption('charm','🌸',this)">🌸 ดอกไม้</button>
+<button type="button" class="chip" data-charm="✨" onclick="setStudioOption('charm','✨',this)">✨ ดาววิ้ง</button>
+<button type="button" class="chip" data-charm="💖" onclick="setStudioOption('charm','💖',this)">💖 หัวใจ</button>
+<button type="button" class="chip" data-charm="🦋" onclick="setStudioOption('charm','🦋',this)">🦋 ผีเสื้อ</button>
+<button type="button" class="chip" data-charm="" onclick="setStudioOption('charm','',this)">ไม่ใส่</button>
+</div>
+</div>
+
+<div class="control-group">
+<label for="studioTagInput">5. ใส่ชื่อผลงาน / ป้ายแท็กของคุณ</label>
+<input type="text" id="studioTagInput" maxlength="20" placeholder="เช่น MY KRAJOOD" oninput="updateStudioPreview()">
+</div>
+
+<div class="studio-actions">
+<button type="button" class="card-btn" onclick="saveStudioToCommunity()">✨ บันทึกขึ้น Community</button>
+<button type="button" class="secondary-action-btn" onclick="downloadStudioImage()">⬇️ ดาวน์โหลดภาพ (.PNG)</button>
+<button type="button" class="secondary-action-btn" onclick="randomizeStudio()">🎲 สุ่มไอเดีย</button>
+</div>
+
+<p class="result-text" id="studioSaveMsg"></p>
+</div>
+</div>
+
+</div>
+</section>
+</main>
+
+<footer>
+<h2>KRAJOOD<span>.</span> CRAFT</h2>
+<p>Preserving Local Wisdom. Inspiring New Generations.</p>
+<p style="margin-top:10px;">© 2026 Krajood Craft | Southern Thai Creative Community</p>
+</footer>
+
+</body>
+</html>

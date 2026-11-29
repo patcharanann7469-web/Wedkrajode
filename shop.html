@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#231b15">
+<title>KRAJOOD CRAFT | DIY Kit</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<script defer src="js/data.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<nav>
+<div class="container nav-inner">
+<a class="logo" href="index.html">KRAJOOD<span>.</span></a>
+
+<div class="menu" id="menu">
+<a href="index.html">HOME</a>
+<a href="learn.html">LEARN</a>
+<a href="play.html">PLAY</a>
+<a href="design.html">DESIGN</a>
+<a href="community.html">COMMUNITY</a>
+<a href="feedback.html">FEEDBACK</a>
+<a href="shop.html" class="active">DIY KIT</a>
+</div>
+
+<div class="nav-tools">
+<span class="nav-xp-pill" id="navXpPill">Lv.1 • ⚡ 0 XP</span>
+<button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">👤 เข้าสู่ระบบ</button>
+<a href="admin.html" class="nav-admin-link">⚙️ ADMIN</a>
+<button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" aria-label="ปิดเสียงเอฟเฟกต์">🔊</button>
+<button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+</div>
+</div>
+</nav>
+
+<main>
+<header class="page-banner">
+<div class="container">
+<span class="tag">06 / DIY CRAFT KIT</span>
+<h1>Create It Yourself.</h1>
+<p>เลือกชุดอุปกรณ์ DIY สำหรับเริ่มต้นลงมือสานกระจูดด้วยตัวเองที่บ้าน</p>
+</div>
+</header>
+
+<section class="section">
+<div class="container">
+
+<div class="grid">
+
+<div class="card">
+<div class="card-icon green-bg">🧵</div>
+<h3>Beginner Kit</h3>
+<p>ชุดเริ่มต้นสำหรับผู้ที่ไม่เคยสานกระจูด พร้อมคู่มือแนะนำทุกขั้นตอน</p>
+<div class="product-price">฿99</div>
+<button class="card-btn" onclick="addCart('Beginner Kit',99)">เพิ่มลงตะกร้า +</button>
+</div>
+
+<div class="card">
+<div class="card-icon pink-bg">☕</div>
+<h3>Coaster Kit</h3>
+<p>ชุดอุปกรณ์สำหรับทำที่รองแก้ว 2 ชิ้น พร้อมเส้นกระจูดย้อมสีสันสดใส</p>
+<div class="product-price">฿129</div>
+<button class="card-btn" onclick="addCart('Coaster Kit',129)">เพิ่มลงตะกร้า +</button>
+</div>
+
+<div class="card">
+<div class="card-icon blue-bg">👜</div>
+<h3>Mini Bag Kit</h3>
+<p>ชุดอุปกรณ์สำหรับสร้างกระเป๋าจิ๋ว พร้อมสายสะพายและห่วงตกแต่ง</p>
+<div class="product-price">฿199</div>
+<button class="card-btn" onclick="addCart('Mini Bag Kit',199)">เพิ่มลงตะกร้า +</button>
+</div>
+
+</div>
+
+<div class="cart-box">
+<h3>🛒 ตะกร้าสินค้า</h3>
+<p id="cartEmpty" style="color:var(--muted);margin-top:10px;">ยังไม่มีสินค้าในตะกร้า</p>
+<div id="cartItems"></div>
+
+<div class="cart-total">
+<span>ยอดรวม</span>
+<span id="cartTotal">฿0</span>
+</div>
+
+<div class="cart-actions">
+<button type="button" class="card-btn" onclick="previewOrderSummary()">ดูใบสรุปทดลองสั่งซื้อ</button>
+<button type="button" class="clear-cart" onclick="clearCart()">ล้างตะกร้า</button>
+</div>
+<p id="orderSummaryMsg" class="result-text"></p>
+<p style="font-size:11px;color:var(--muted);margin-top:12px;">
+* ระบบตะกร้านี้เป็นตัวอย่างสำหรับทดลองใช้งาน ยังไม่รองรับการชำระเงินจริง
+</p>
+</div>
+
+</div>
+</section>
+</main>
+
+<footer>
+<h2>KRAJOOD<span>.</span> CRAFT</h2>
+<p>Preserving Local Wisdom. Inspiring New Generations.</p>
+<p style="margin-top:10px;">© 2026 Krajood Craft | Southern Thai Creative Community</p>
+</footer>
+
+</body>
+</html>

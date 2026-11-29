@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#231b15">
+<title>KRAJOOD CRAFT | Craft Playground</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<script defer src="js/data.js"></script>
+<script defer src="js/games.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<nav>
+<div class="container nav-inner">
+<a class="logo" href="index.html">KRAJOOD<span>.</span></a>
+
+<div class="menu" id="menu">
+<a href="index.html">HOME</a>
+<a href="learn.html">LEARN</a>
+<a href="play.html" class="active">PLAY</a>
+<a href="design.html">DESIGN</a>
+<a href="community.html">COMMUNITY</a>
+<a href="feedback.html">FEEDBACK</a>
+<a href="shop.html">DIY KIT</a>
+</div>
+
+<div class="nav-tools">
+<span class="nav-xp-pill" id="navXpPill">Lv.1 • ⚡ 0 XP</span>
+<button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">👤 เข้าสู่ระบบ</button>
+<a href="admin.html" class="nav-admin-link">⚙️ ADMIN</a>
+<button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" aria-label="ปิดเสียงเอฟเฟกต์">🔊</button>
+<button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+</div>
+</div>
+</nav>
+
+<main>
+<header class="page-banner dark-banner">
+<div class="container">
+<span class="tag">02 / CRAFT PLAYGROUND</span>
+<h1>Learn Through Play.</h1>
+<p>สนุกกับมินิเกมทั้ง 6 รูปแบบ สะสม XP เลื่อนระดับช่างสาน และทำลายสถิติของคุณ!</p>
+</div>
+</header>
+
+<section class="section dark-section" style="flex:1;">
+<div class="container">
+
+<div class="player-hud">
+<div class="player-hud-row">
+<div>👤 ผู้เล่น: <strong id="hudPlayerName">ผู้เยี่ยมชม (ยังไม่ล็อกอิน)</strong></div>
+<div>🏅 เลเวล: <strong id="playerRank">Lv.1 • ผู้เริ่มต้น 🌱</strong></div>
+<div>⚡ คะแนนสะสม: <strong id="hudXp">0 XP</strong></div>
+<div>🎯 เกมที่พิชิตแล้ว: <strong id="hudGamesWon">0/6</strong></div>
+</div>
+<div class="hud-level-bar-wrap">
+<div class="hud-level-track"><div class="hud-level-fill" id="hudLevelProgressFill"></div></div>
+<span id="hudLevelNextText">อีก 50 XP ถึง Lv.2</span>
+</div>
+</div>
+
+<div class="difficulty-bar" role="group" aria-label="เลือกระดับความยากของมินิเกม">
+<div class="difficulty-bar-label">🎮 เลือกระดับความยาก:</div>
+<div class="difficulty-pills">
+<button type="button" class="diff-btn active" data-diff="easy" onclick="setGameDifficulty('easy')">🌱 ง่าย <span>(XP ×1)</span></button>
+<button type="button" class="diff-btn" data-diff="medium" onclick="setGameDifficulty('medium')">🔥 กลาง <span>(XP ×1.5)</span></button>
+<button type="button" class="diff-btn" data-diff="hard" onclick="setGameDifficulty('hard')">⚡ ยาก <span>(XP ×2)</span></button>
+</div>
+</div>
+
+<div class="grid">
+
+<div class="game-card">
+<div class="game-card-top">
+<div class="game-icon">🧠</div>
+<span class="best-badge" id="best-quiz">Best: -</span>
+</div>
+<h3>Craft Quiz</h3>
+<p>ตอบคำถามเกี่ยวกับกระจูดและความรู้เรื่องงานจักสาน</p>
+<button onclick="startGame('quiz')">PLAY GAME →</button>
+</div>
+
+<div class="game-card">
+<div class="game-card-top">
+<div class="game-icon">🔢</div>
+<span class="best-badge" id="best-order">Best: -</span>
+</div>
+<h3>Weaving Order</h3>
+<p>เรียงลำดับขั้นตอนการทำงานจักสานให้ถูกต้อง</p>
+<button onclick="startGame('order')">PLAY GAME →</button>
+</div>
+
+<div class="game-card">
+<div class="game-card-top">
+<div class="game-icon">🎨</div>
+<span class="best-badge" id="best-match">Best: -</span>
+</div>
+<h3>Pattern Match</h3>
+<p>เปิดการ์ดและจับคู่สัญลักษณ์ที่เหมือนกัน</p>
+<button onclick="startGame('match')">PLAY GAME →</button>
+</div>
+
+<div class="game-card">
+<div class="game-card-top">
+<div class="game-icon">💡</div>
+<span class="best-badge" id="best-truefalse">Best: -</span>
+</div>
+<h3>True or False</h3>
+<p>ทดสอบความรู้ด้วยคำถามจริงหรือเท็จ</p>
+<button onclick="startGame('truefalse')">PLAY GAME →</button>
+</div>
+
+<div class="game-card featured-game">
+<div class="game-card-top">
+<div class="game-icon">🧶</div>
+<span class="best-badge" id="best-weaver">NEW • Best: -</span>
+</div>
+<h3>Pattern Weaver</h3>
+<p>เกมจำลองสานลายกระจูดบนตารางทอ 5×5 ให้ตรงกับต้นแบบ 3 ด่าน</p>
+<button onclick="startGame('weaver')">PLAY GAME →</button>
+</div>
+
+<div class="game-card featured-game">
+<div class="game-card-top">
+<div class="game-icon">🌿</div>
+<span class="best-badge" id="best-catcher">NEW • Best: -</span>
+</div>
+<h3>Krajood Catcher</h3>
+<p>เกมอาเขตเก็บเส้นกระจูดคุณภาพดีภายใน 30 วินาที หลบแมลงเพื่อทำคอมโบ!</p>
+<button onclick="startGame('catcher')">PLAY GAME →</button>
+</div>
+
+</div>
+
+<div class="game-panel" id="gamePanel">
+<div class="game-top">
+<div class="game-top-title">
+<h3 id="gameTitle">Game</h3>
+<span class="game-diff-pill diff-easy" id="gameDifficultyBadge">🌱 ง่าย (XP ×1)</span>
+</div>
+<div class="game-top-actions">
+<div class="panel-diff-switcher">
+<button type="button" class="diff-btn mini active" data-diff="easy" onclick="setGameDifficulty('easy', true)">ง่าย</button>
+<button type="button" class="diff-btn mini" data-diff="medium" onclick="setGameDifficulty('medium', true)">กลาง</button>
+<button type="button" class="diff-btn mini" data-diff="hard" onclick="setGameDifficulty('hard', true)">ยาก</button>
+</div>
+<button class="close-btn" onclick="closeGame()" aria-label="ปิดเกม">✕</button>
+</div>
+</div>
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+<div id="gameContent"></div>
+</div>
+
+</div>
+</section>
+</main>
+
+<footer>
+<h2>KRAJOOD<span>.</span> CRAFT</h2>
+<p>Preserving Local Wisdom. Inspiring New Generations.</p>
+<p style="margin-top:10px;">© 2026 Krajood Craft | Southern Thai Creative Community</p>
+</footer>
+
+</body>
+</html>

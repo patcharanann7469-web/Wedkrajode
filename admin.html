@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#231b15">
+<title>KRAJOOD CRAFT | Admin Studio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<script defer src="js/data.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="js/admin.js"></script>
+</head>
+<body>
+
+<nav>
+<div class="container nav-inner">
+<a class="logo" href="index.html">KRAJOOD<span>.</span></a>
+
+<div class="menu" id="menu">
+<a href="index.html">HOME</a>
+<a href="learn.html">LEARN</a>
+<a href="play.html">PLAY</a>
+<a href="design.html">DESIGN</a>
+<a href="community.html">COMMUNITY</a>
+<a href="feedback.html">FEEDBACK</a>
+<a href="shop.html">DIY KIT</a>
+</div>
+
+<div class="nav-tools">
+<span class="nav-xp-pill" id="navXpPill">Lv.1 • ⚡ 0 XP</span>
+<button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">👤 เข้าสู่ระบบ</button>
+<a href="admin.html" class="nav-admin-link active">⚙️ ADMIN</a>
+<button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" aria-label="ปิดเสียงเอฟเฟกต์">🔊</button>
+<button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+</div>
+</div>
+</nav>
+
+<main>
+<header class="page-banner dark-banner">
+<div class="container">
+<span class="tag">ADMIN MANAGEMENT</span>
+<h1>จัดการคลิป รูปภาพ &amp; วิธีทำ</h1>
+<p>เพิ่ม แก้ไข หรือลบคลิปวิดีโอสอนทำ รูปภาพตัวอย่าง รูปขั้นตอน และวิธีการสานสำหรับหน้า LEARN</p>
+</div>
+</header>
+
+<section class="section">
+<div class="container">
+
+<!-- LOGIN VIEW -->
+<div id="adminLoginView" class="admin-login-box">
+<div style="font-size:48px;">🔐</div>
+<h2 style="margin-top:8px;">เข้าสู่ระบบแอดมิน</h2>
+<p style="font-size:13px;color:var(--muted);margin-top:4px;">กรอกรหัสผ่านแอดมินเพื่อเข้าสู่ระบบจัดการบทเรียนและเลเวลสมาชิก</p>
+
+<form onsubmit="submitAdminLogin(event)">
+<input type="password" id="adminPinInput" maxlength="20" placeholder="••••" autocomplete="off">
+<button type="submit" class="card-btn" style="width:100%;margin-top:4px;">เข้าสู่ระบบแอดมิน →</button>
+</form>
+
+<p id="adminLoginError" style="color:#d45b70;font-size:13px;margin-top:10px;"></p>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div id="adminDashboardView" style="display:none;">
+
+<div class="admin-toolbar">
+<div>
+<h2>🎛️ แดชบอร์ดจัดการบทเรียน</h2>
+<p style="font-size:13px;color:var(--muted);">คลิป รูปภาพ และวิธีทำที่บันทึกไว้จะไปแสดงที่หน้า <a href="learn.html" style="color:var(--purple);font-weight:700;text-decoration:underline;">LEARN</a> ทันที</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<a href="learn.html" class="secondary-action-btn" style="margin-top:0;">👁️ ดูหน้า LEARN</a>
+<button type="button" class="clear-cart" style="margin-top:0;" onclick="logoutAdmin()">ออกจากระบบแอดมิน</button>
+</div>
+</div>
+
+<div class="admin-stats admin-stats-4">
+<div class="admin-stat-card"><strong id="adminStatLessons">0</strong><span>บทเรียนทั้งหมด</span></div>
+<div class="admin-stat-card"><strong id="adminStatMedia">0</strong><span>บทเรียนที่มีคลิป / รูปภาพ</span></div>
+<div class="admin-stat-card"><strong id="adminStatSteps">0</strong><span>ขั้นตอนวิธีทำรวม</span></div>
+<div class="admin-stat-card"><strong id="adminStatUsers">0</strong><span>สมาชิกในระบบ</span></div>
+</div>
+
+<!-- ADMIN USER & LEVEL MANAGEMENT -->
+<div class="admin-card" style="margin-bottom:24px;">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+<div>
+<h3 style="margin-bottom:2px;">👑 จัดการเลเวล &amp; XP สมาชิก</h3>
+<p style="font-size:13px;color:var(--muted);">ปรับเลเวล (+1 / -1 / ตั้งค่าเลเวล) หรือเพิ่ม-ลด XP ให้ผู้ใช้แต่ละคนได้ทันที</p>
+</div>
+</div>
+
+<form class="admin-quick-user-form" onsubmit="adminCreateUser(event)">
+<input type="text" id="adminNewUsername" maxlength="24" placeholder="ชื่อผู้ใช้ใหม่ (อังกฤษ/ตัวเลข)" required>
+<input type="text" id="adminNewDisplayName" maxlength="24" placeholder="ชื่อเล่น (ไม่บังคับ)">
+<input type="password" id="adminNewUserPass" maxlength="32" placeholder="รหัสผ่าน (4 ตัวขึ้นไป)" required>
+<input type="number" id="adminNewUserLevel" min="1" max="99" value="1" placeholder="Lv">
+<button type="submit" class="card-btn" style="margin-top:0;white-space:nowrap;">+ เพิ่มสมาชิก</button>
+</form>
+<p id="adminUserActionMsg" class="result-text" style="margin-bottom:12px;"></p>
+
+<div id="adminUsersList" class="admin-users-list"></div>
+</div>
+
+<!-- ADMIN COMMENT & FEEDBACK MODERATION -->
+<div class="admin-card" style="margin-bottom:24px;">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+<div>
+<h3 style="margin-bottom:2px;">💬 จัดการคอมเมนต์ &amp; รีวิว (ลบคอมเมนต์)</h3>
+<p style="font-size:13px;color:var(--muted);">ตรวจสอบและลบคอมเมนต์ใต้ดีไซน์ใน Community หรือรีวิวบน Feedback Wall ได้ทันที</p>
+</div>
+<button type="button" class="secondary-action-btn" style="margin-top:0;" onclick="refreshAdminOverviewFromServer()">🔄 รีเฟรชข้อมูล</button>
+</div>
+<p id="adminCommentActionMsg" class="result-text" style="margin-bottom:10px;"></p>
+<div class="admin-moderation-grid">
+<div>
+<h4 class="admin-sub-heading">🎨 คอมเมนต์ใต้ดีไซน์ Community</h4>
+<div id="adminDesignCommentsList" class="admin-mod-list"></div>
+</div>
+<div>
+<h4 class="admin-sub-heading">⭐ รีวิวบน Feedback Wall</h4>
+<div id="adminFeedbacksList" class="admin-mod-list"></div>
+</div>
+</div>
+</div>
+
+<div class="admin-layout">
+<!-- FORM -->
+<div class="admin-card">
+<h3 id="adminFormTitle">➕ เพิ่มบทเรียน คลิป &amp; รูปภาพใหม่</h3>
+
+<form class="admin-form-grid" onsubmit="saveAdminLesson(event)">
+<div class="admin-field">
+<label for="lessonTitleInput">ชื่อบทเรียน / ชิ้นงาน *</label>
+<input type="text" id="lessonTitleInput" maxlength="50" placeholder="เช่น หมวกสานกระจูด หรือ กระเป๋าสะพายข้าง" required>
+</div>
+
+<div class="admin-field">
+<label>เลือกอีโมจิไอคอน &amp; สีพื้นหลัง (แสดงเมื่อไม่มีรูปปก)</label>
+<div class="emoji-picker" id="adminEmojiPicker">
+<button type="button" class="emoji-btn active" onclick="selectAdminEmoji('🧵',this)">🧵</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('☕',this)">☕</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('🔑',this)">🔑</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('👜',this)">👜</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('📚',this)">📚</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('🍽️',this)">🍽️</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('🧺',this)">🧺</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('👒',this)">👒</button>
+<button type="button" class="emoji-btn" onclick="selectAdminEmoji('🌸',this)">🌸</button>
+</div>
+<select id="lessonBgInput" style="margin-top:10px;">
+<option value="purple-bg">พื้นหลังสีเขียวมรกตอ่อน (Sage)</option>
+<option value="pink-bg">พื้นหลังสีดินเผาพาสเทล (Terracotta)</option>
+<option value="green-bg">พื้นหลังสีทองกระจูด (Straw)</option>
+<option value="blue-bg">พื้นหลังสีฟ้าน้ำพรุ (Wetland Mist)</option>
+</select>
+</div>
+
+<div class="admin-field">
+<label for="lessonDescInput">คำอธิบายสั้นๆ *</label>
+<input type="text" id="lessonDescInput" maxlength="120" placeholder="เช่น ฝึกสานหมวกปีกกว้างใส่เที่ยวทะเล" required>
+</div>
+
+<div class="admin-field">
+<label for="lessonTipInput">เคล็ดลับสำคัญ (Tip)</label>
+<input type="text" id="lessonTipInput" maxlength="180" placeholder="เช่น พรมน้ำก่อนสานจะช่วยให้เส้นกระจูดไม่หักง่าย">
+</div>
+
+<!-- COVER IMAGE -->
+<div class="admin-field">
+<label>🖼️ รูปปกบทเรียน / ภาพตัวอย่างผลงาน</label>
+<div class="video-upload-box">
+<input type="url" id="lessonImageUrlInput" placeholder="วางลิงก์รูปภาพ (https://...) หรืออัปโหลดรูปด้านล่าง" oninput="updateImagePreviewBox()">
+<div style="font-size:12px;color:var(--muted);">หรือเลือกรูปภาพจากเครื่อง (.jpg / .png / .webp):</div>
+<input type="file" id="lessonImageFileInput" accept="image/*" onchange="handleAdminImageFileChange(event)">
+
+<div id="adminImageFileBadge" class="video-file-info" style="display:none;">
+<span>ไฟล์รูปภาพ</span>
+<button type="button" class="step-mini-btn danger" onclick="clearAdminCoverImage()">ลบรูป</button>
+</div>
+
+<div id="adminImagePreview"></div>
+</div>
+</div>
+
+<!-- GALLERY IMAGES -->
+<div class="admin-field">
+<label>📸 รูปภาพประกอบวิธีทำเพิ่มเติม (ใส่ได้หลายรูป)</label>
+<div class="video-upload-box">
+<div class="admin-gallery-url-row">
+<input type="url" id="galleryUrlInput" placeholder="วางลิงก์รูปเพิ่มเติมแล้วกด + เพิ่มรูป">
+<button type="button" class="step-mini-btn" onclick="addGalleryImageUrl()">+ เพิ่มรูป</button>
+</div>
+<div style="font-size:12px;color:var(--muted);">หรืออัปโหลดรูปจากเครื่องทีละหลายรูป:</div>
+<input type="file" id="galleryFilesInput" accept="image/*" multiple onchange="handleGalleryFilesChange(event)">
+<div id="adminGalleryGrid" class="admin-gallery-grid"></div>
+</div>
+</div>
+
+<!-- VIDEO CLIP -->
+<div class="admin-field">
+<label>🎬 คลิปวิดีโอวิธีทำ (เลือกวางลิงก์ หรือ อัปโหลดไฟล์จากเครื่อง)</label>
+<div class="video-upload-box">
+<input type="url" id="lessonVideoUrlInput" placeholder="วางลิงก์ YouTube หรือลิงก์ไฟล์ .mp4 เช่น https://youtu.be/..." oninput="updateVideoPreviewBox()">
+<div style="font-size:12px;color:var(--muted);">หรือเลือกไฟล์วิดีโอจากเครื่อง (.mp4 / .webm):</div>
+<input type="file" id="lessonVideoFileInput" accept="video/*" onchange="handleAdminVideoFileChange(event)">
+
+<div id="adminVideoFileBadge" class="video-file-info" style="display:none;">
+<span>ไฟล์วิดีโอ</span>
+<button type="button" class="step-mini-btn danger" onclick="clearAdminVideo()">ลบคลิป</button>
+</div>
+
+<div id="adminVideoPreview"></div>
+</div>
+</div>
+
+<!-- STEPS -->
+<div class="admin-field">
+<label>📝 ขั้นตอนวิธีการทำ (Steps)</label>
+<div class="step-builder-list" id="stepBuilderList"></div>
+<button type="button" class="secondary-action-btn" style="margin-top:10px;" onclick="addAdminStep()">+ เพิ่มขั้นตอน</button>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+<button type="submit" class="card-btn" style="margin-top:0;">💾 บันทึกบทเรียน</button>
+<button type="button" id="adminCancelEditBtn" class="secondary-action-btn" style="margin-top:0;display:none;" onclick="resetAdminForm()">ยกเลิกการแก้ไข</button>
+</div>
+
+<p id="adminSaveMsg" class="result-text"></p>
+</form>
+</div>
+
+<!-- LIST & SETTINGS -->
+<div style="display:grid;gap:20px;">
+<div class="admin-card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+<h3 style="margin-bottom:0;">📚 รายการบทเรียนทั้งหมด</h3>
+<button type="button" class="step-mini-btn" onclick="resetDefaultLessons()">รีเซ็ต 6 บทตั้งต้น</button>
+</div>
+<div class="admin-lesson-list" id="adminLessonList"></div>
+</div>
+
+<div class="admin-card">
+<h3>🔑 เปลี่ยนรหัสผ่านแอดมิน</h3>
+<div class="admin-field" style="display:flex;gap:8px;">
+<input type="password" id="newAdminPinInput" maxlength="20" placeholder="รหัสใหม่ (4 ตัวขึ้นไป)">
+<button type="button" class="card-btn" style="margin-top:0;white-space:nowrap;" onclick="changeAdminPin()">บันทึก</button>
+</div>
+<p id="adminPinMsg" class="result-text"></p>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+</section>
+</main>
+
+<footer>
+<h2>KRAJOOD<span>.</span> CRAFT</h2>
+<p>Preserving Local Wisdom. Inspiring New Generations.</p>
+<p style="margin-top:10px;">© 2026 Krajood Craft | Southern Thai Creative Community</p>
+</footer>
+
+</body>
+</html>

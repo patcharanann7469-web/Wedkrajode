@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#231b15">
+<meta name="description" content="KRAJOOD CRAFT - เปลี่ยนงานจักสานกระจูดแบบดั้งเดิมให้สนุก ทันสมัย และสร้างสรรค์ในสไตล์คุณ">
+<title>KRAJOOD CRAFT | Home</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<script defer src="js/data.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<nav>
+<div class="container nav-inner">
+<a class="logo" href="index.html">KRAJOOD<span>.</span></a>
+
+<div class="menu" id="menu">
+<a href="index.html" class="active">HOME</a>
+<a href="learn.html">LEARN</a>
+<a href="play.html">PLAY</a>
+<a href="design.html">DESIGN</a>
+<a href="community.html">COMMUNITY</a>
+<a href="feedback.html">FEEDBACK</a>
+<a href="shop.html">DIY KIT</a>
+</div>
+
+<div class="nav-tools">
+<span class="nav-xp-pill" id="navXpPill">Lv.1 • ⚡ 0 XP</span>
+<button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">👤 เข้าสู่ระบบ</button>
+<a href="admin.html" class="nav-admin-link">⚙️ ADMIN</a>
+<button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" aria-label="ปิดเสียงเอฟเฟกต์">🔊</button>
+<button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+</div>
+</div>
+</nav>
+
+<main>
+<header class="hero">
+<div class="container hero-inner">
+<div class="hero-content">
+<span class="tag">SOUTHERN THAI CRAFT × GEN Z</span>
+<h1>MAKE IT<br><span>YOUR CRAFT.</span></h1>
+<p>
+เปลี่ยนงานจักสานกระจูดแบบดั้งเดิมให้เป็นพื้นที่แห่งความสนุกและความคิดสร้างสรรค์
+เลือกสำรวจแต่ละโซนได้ตามใจ ทั้งเรียนรู้ เล่นมินิเกม ออกแบบชิ้นงาน และแชร์ไอเดียสุดเก๋!
+</p>
+
+<div class="hero-actions">
+<a href="play.html" class="primary-btn">🎮 ลุย 6 มินิเกม →</a>
+<a href="design.html" class="secondary-hero-btn">🎨 ออกแบบกระเป๋าของคุณ</a>
+<a href="learn.html" class="secondary-hero-btn">🧵 เริ่มเรียนรู้</a>
+</div>
+
+<div class="hero-stats-bar">
+<div class="hero-stat"><strong id="heroLevel">Lv.1</strong><span id="heroLevelTitle">ผู้เริ่มต้น 🌱</span></div>
+<div class="hero-stat"><strong id="heroXp">0 XP</strong><span id="heroLevelNextText">อีก 50 XP → Lv.2</span><div class="hero-mini-bar"><div class="hero-mini-fill" id="heroLevelProgressFill"></div></div></div>
+<div class="hero-stat"><strong id="heroLessonsDone">0/6</strong><span>บทเรียนที่สำเร็จ</span></div>
+<div class="hero-stat"><strong id="heroDesignsCount">3</strong><span>ผลงานในแกลเลอรี</span></div>
+</div>
+</div>
+
+<div class="hero-art-wrap">
+<button type="button" class="hero-art-btn" id="heroCraftBtn" onclick="cycleHeroCraft()">
+<span class="hero-art-emoji" id="heroArtEmoji">🧺</span>
+<span class="hero-art-hint" id="heroArtHint">ตะกร้าสานกระจูด • คลิกเปลี่ยนไอเดีย!</span>
+</button>
+</div>
+</div>
+</header>
+
+<section class="section">
+<div class="container">
+
+<div class="fact-bar">
+<div class="fact-text-wrap">
+<span class="fact-badge">💡 รู้หรือไม่?</span>
+<span id="funFactText">ต้นกระจูดเติบโตในพื้นที่ชุ่มน้ำภาคใต้ เช่น ทะเลน้อย จ.พัทลุง และพรุควนเคร็ง จ.นครศรีธรรมราช</span>
+</div>
+<button type="button" class="fact-btn" onclick="nextFunFact()">สุ่มเกร็ดน่ารู้อีก ↻</button>
+</div>
+
+<div class="section-heading">
+<small>EXPLORE KRAJOOD WORLD</small>
+<h2>เลือกโซนที่อยากสนุกได้เลย!</h2>
+<p>ทุกหัวข้อแยกเป็นหน้าเฉพาะ ใช้งานลื่น กดเข้าเล่นได้ทันที</p>
+</div>
+
+<div class="portal-grid">
+<a href="learn.html" class="portal-card">
+<div class="portal-icon purple-bg">🧵</div>
+<h3>01 / Learn Studio</h3>
+<p>เรียนรู้วิธีสานกระจูด 6 ชิ้นงาน พร้อมภาพโครงสร้าง เช็กลิสต์ และสะสม XP</p>
+<span class="portal-go">ไปหน้าเรียน →</span>
+</a>
+
+<a href="play.html" class="portal-card">
+<div class="portal-icon green-bg">🎮</div>
+<h3>02 / Craft Playground</h3>
+<p>มันส์กับ 6 มินิเกม ทั้งสานลาย 5×5 เก็บเส้นกระจูด 30 วิ ควิซ และจับคู่ภาพ!</p>
+<span class="portal-go">ไปหน้าเล่นเกม →</span>
+</a>
+
+<a href="design.html" class="portal-card">
+<div class="portal-icon pink-bg">🎨</div>
+<h3>03 / Design Studio</h3>
+<p>มิกซ์แอนด์แมตช์รูปทรง ลายสาน โทนสี สติกเกอร์ และแท็กชื่อ พร้อมโหลดเป็น PNG</p>
+<span class="portal-go">ไปหน้าออกแบบ →</span>
+</a>
+
+<a href="community.html" class="portal-card">
+<div class="portal-icon blue-bg">🌈</div>
+<h3>04 / Community</h3>
+<p>ชมผลงานที่ออกแบบเอง กดหัวใจให้กำลังใจ และส่องไอเดียใหม่ๆ จากเพื่อนๆ</p>
+<span class="portal-go">ไปหน้าแกลเลอรี →</span>
+</a>
+
+<a href="feedback.html" class="portal-card">
+<div class="portal-icon purple-bg">⭐</div>
+<h3>05 / Feedback Wall</h3>
+<p>ให้คะแนนความสนุกและฝากไอเดียไว้บนกระดานรีวิวของชาว KRAJOOD CRAFT</p>
+<span class="portal-go">ไปหน้าให้คะแนน →</span>
+</a>
+
+<a href="shop.html" class="portal-card">
+<div class="portal-icon green-bg">🛒</div>
+<h3>06 / DIY Craft Kit</h3>
+<p>เลือกชุดอุปกรณ์ลงมือทำจริง ทดลองใส่ตะกร้าและคำนวณยอดสั่งจอง</p>
+<span class="portal-go">ไปหน้าชุด DIY →</span>
+</a>
+</div>
+
+</div>
+</section>
+</main>
+
+<footer>
+<h2>KRAJOOD<span>.</span> CRAFT</h2>
+<p>Preserving Local Wisdom. Inspiring New Generations.</p>
+<p style="margin-top:10px;">© 2026 Krajood Craft | Southern Thai Creative Community</p>
+</footer>
+
+</body>
+</html>

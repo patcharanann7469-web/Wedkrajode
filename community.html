@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#231b15">
+<title>KRAJOOD CRAFT | Community</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<script defer src="js/data.js"></script>
+<script defer src="js/studio.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+
+<nav>
+<div class="container nav-inner">
+<a class="logo" href="index.html">KRAJOOD<span>.</span></a>
+
+<div class="menu" id="menu">
+<a href="index.html">HOME</a>
+<a href="learn.html">LEARN</a>
+<a href="play.html">PLAY</a>
+<a href="design.html">DESIGN</a>
+<a href="community.html" class="active">COMMUNITY</a>
+<a href="feedback.html">FEEDBACK</a>
+<a href="shop.html">DIY KIT</a>
+</div>
+
+<div class="nav-tools">
+<span class="nav-xp-pill" id="navXpPill">Lv.1 • ⚡ 0 XP</span>
+<button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">👤 เข้าสู่ระบบ</button>
+<a href="admin.html" class="nav-admin-link">⚙️ ADMIN</a>
+<button type="button" class="sound-toggle-btn" id="soundToggleBtn" onclick="toggleSound()" aria-label="ปิดเสียงเอฟเฟกต์">🔊</button>
+<button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+</div>
+</div>
+</nav>
+
+<main>
+<header class="page-banner pink-banner">
+<div class="container">
+<span class="tag">04 / CREATIVE COMMUNITY</span>
+<h1>Show Your Craft!</h1>
+<p>พื้นที่แบ่งปันผลงานออนไลน์ เลื่อนชมดีไซน์จากทุกคน กดหัวใจ และคอมเมนต์พูดคุยใต้ผลงานได้ทันที</p>
+</div>
+</header>
+
+<section class="section">
+<div class="container">
+
+<div class="community-toolbar">
+<div class="community-search-row">
+<input type="search" id="communitySearchInput" class="community-search-input" placeholder="🔍 เลื่อนหาหรือพิมพ์ค้นหาชื่อผลงาน ชื่อผู้สร้าง รูปทรง..." oninput="renderCommunityShowcase()">
+<select id="communitySortSelect" class="community-sort-select" onchange="renderCommunityShowcase()" aria-label="เรียงลำดับผลงาน">
+<option value="newest">🕒 ใหม่ล่าสุด</option>
+<option value="likes">❤️ ไลก์เยอะสุด</option>
+<option value="comments">💬 คอมเมนต์เยอะสุด</option>
+</select>
+<button type="button" class="secondary-action-btn" style="margin-top:0;" onclick="refreshOnlineCommunity()">🔄 รีเฟรช</button>
+</div>
+
+<div class="filter-bar" style="margin-bottom:0;">
+<div class="chip-group">
+<button type="button" class="chip active" onclick="setShowcaseFilter('all',this)">ทั้งหมด</button>
+<button type="button" class="chip" onclick="setShowcaseFilter('community',this)">🌐 ดีไซน์จากผู้เล่น</button>
+<button type="button" class="chip" onclick="setShowcaseFilter('mine',this)">✨ ผลงานของฉัน</button>
+<button type="button" class="chip" onclick="setShowcaseFilter('ideas',this)">💡 ไอเดียแนะนำ</button>
+</div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+<span class="online-status-pill" id="communityOnlineBadge">🌐 กำลังเชื่อมต่อ...</span>
+<a href="design.html" class="card-btn" style="margin-top:0;">+ ออกแบบผลงานใหม่</a>
+</div>
+</div>
+</div>
+
+<div class="grid community-scroll-grid" id="communityGrid"></div>
+
+</div>
+</section>
+</main>
+
+<div class="modal" id="designModal" role="dialog" aria-modal="true" aria-labelledby="designModalTitle" onclick="if(event.target===this)closeDesignModal()">
+<div class="modal-content design-modal-content" id="designModalBody"></div>
+</div>
+
+<footer>
+<h2>KRAJOOD<span>.</span> CRAFT</h2>
+<p>Preserving Local Wisdom. Inspiring New Generations.</p>
+<p style="margin-top:10px;">© 2026 Krajood Craft | Southern Thai Creative Community</p>
+</footer>
+
+</body>
+</html>
